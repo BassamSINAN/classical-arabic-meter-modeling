@@ -5,8 +5,21 @@ data/1_raw/*
 !data/1_raw/ashaar/
 data/1_raw/ashaar/*.parquet
 data/2_clean/*.parquet
+data/3_split/*.parquet
 __pycache__/
 *.pyc
 .venv/
 .ipynb_checkpoints/
 .DS_Store
+
+# Kept private until the thesis is defended
+data/4_hand_annotated_verses/*
+!data/4_hand_annotated_verses/README.md
+reports/*
+!reports/.gitkeep
+model/**/*.pt
+model/**/*.pth
+model/**/*.ckpt
+model/**/*.safetensors
+model/**/*.bin
+model/**/*.onnx
