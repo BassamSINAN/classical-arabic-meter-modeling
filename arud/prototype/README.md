@@ -13,3 +13,8 @@ thesis (chapter 2): kitāba ʿarūḍiyya → maqāṭiʿ → tafāʿīl → ba�
 Status: exploration, not validated. 112 of 160 verses recognised (70%) on
 seeds 0–3 of `evaluate.py`; failures come from missing vowels in the text, some label errors in
 Ashaar, and kitāba rules not yet written. Ziḥāfāt are accepted at any position.
+
+`kitaba_rescue/` holds rescue rules tried only when f recognises no baḥr
+(experimental, not yet decided whether they stay): for now, the *sukūn trap*
+(`sukun_trap.py`) and a script counting the verses it rescues
+(`count_rescued.py`).
