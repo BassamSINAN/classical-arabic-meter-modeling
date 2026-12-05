@@ -35,7 +35,8 @@ classical-arabic-meter-modeling/
 ├── data/
 │   ├── 1_raw/                     corpora as downloaded, one folder per corpus, with exploration notebooks
 │   ├── 2_clean/                   cleaning script and cleaned corpus, ready to use
-│   └── 3_hand_annotated_verses/   verses scanned by hand, reference for evaluating f
+│   ├── 3_split/                   split into training, validation and test parts, step tracking
+│   └── 4_hand_annotated_verses/   verses scanned by hand, reference for evaluating f
 ├── arud/           stage 2: the f(bayt) algorithm (planned modules)
 │   ├── kitaba.py       kitāba ʿarūḍiyya
 │   ├── taqti.py        segmentation into maqāṭiʿ
@@ -64,3 +65,11 @@ each file corresponds to a concept already defined there.
 
 As in the thesis: `ن` for a *maqṭaʿ qaṣīr* (short segment) and `-` for a
 *maqṭaʿ ṭawīl* (long segment), read right to left.
+
+## License
+
+Copyright (C) 2026 Bassam Sinan.
+
+The code in this repository is released under the GNU General Public License
+v3.0 (see `LICENSE`). The third-party corpora in `data/1_raw/` (MetRec,
+Ashaar) remain under their own licenses.
