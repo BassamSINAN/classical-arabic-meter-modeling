@@ -7,7 +7,7 @@ import pathlib
 import pprint
 
 from buhur import BUHUR
-from zihafat import TAFAIL, apply
+from zihafat import COMPOUND, SABAB_SECOND, TAFAIL, ZIHAFAT, apply
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -23,11 +23,29 @@ def options(tafila, changes_list):
     return out
 
 
+COMPOUND_BY_NAME = {"ḫabl": ("ḫabn", "ṭayy"), "ḫazl": ("iḍmār", "ṭayy"),
+                    "šakl": ("ḫabn", "kaff"), "naqṣ": ("ʿaṣb", "kaff")}
+
+
+def hashw_changes(tafila, names):
+    """The changes allowed in a foot of the ḥašw: sound, each single ziḥāf of the baḥr
+    that falls on the second letter of a sabab, and each compound ziḥāf of the baḥr."""
+    out = [()]
+    for name in names:
+        changes = COMPOUND_BY_NAME.get(name, (name,))
+        if all(ZIHAFAT[z][2][1] in SABAB_SECOND[tafila] for z in changes) \
+                and apply(changes, TAFAIL[tafila]) is not None:
+            out.append(changes)
+    return out
+
+
 def forms(bahr):
     """For each hemistich, the list of positions, each with its valid forms."""
     b = BUHUR[bahr]
     feet = b["tafail"]
-    hashw = [options(feet[p - 1], b["hashw"][p]) for p in range(1, len(feet))]
+    allowed = {p: b.get("hashw", {}).get(p) or hashw_changes(feet[p - 1], b["zihafat"])
+               for p in range(1, len(feet))}
+    hashw = [options(feet[p - 1], allowed[p]) for p in range(1, len(feet))]
     arud = options(feet[-1], list(b["arud_darb"]))
     darb = options(feet[-1], sorted({d for ds in b["arud_darb"].values() for d in ds}))
     pairs = [(a, d) for a, ds in b["arud_darb"].items() for d in ds]

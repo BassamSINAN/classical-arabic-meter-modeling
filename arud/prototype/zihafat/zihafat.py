@@ -43,13 +43,73 @@ ZIHAFAT = {
 }
 
 
-# The ʿilal, added baḥr by baḥr as they are needed.
-ILAL = {
-    "ḥaḏf": ("الحذف", "إسقاط سبب خفيف من آخر التفعيلة",
-             lambda x: x[:-2] if x.endswith(MUTAHARRIK + SAKIN) else None),
+# Letters that are the second letter of a sabab, in each tafʿīla: the only letters
+# a ziḥāf may touch (المقدمة الثالثة: «الزحاف ... تغيير يلحق ثواني الأسباب»).
+# فاع لاتن and مستفع لن have a watad mafrūq (فاعِ, تفعِ) in the middle.
+SABAB_SECOND = {
+    "فعولن": {5},             # فعو لن
+    "مفاعيلن": {5, 7},        # مفا عي لن
+    "مفاعلتن": {5, 7},        # مفا علَ تن (sabab ṯaqīl علَ)
+    "فاع لاتن": {5, 7},       # فاعِ لا تن
+    "فاعلن": {2},             # فا علن
+    "فاعلاتن": {2, 7},        # فا علا تن
+    "مستفعلن": {2, 4},        # مس تف علن
+    "متفاعلن": {2, 4},        # متَ فا علن (sabab ṯaqīl متَ)
+    "مفعولات": {2, 4},        # مف عو لاتُ
+    "مستفع لن": {2, 7},       # مس تفعِ لن
 }
 
-# The ʿilal act on the end of the tafʿīla, once its ziḥāfāt are applied.
+# The four compound ziḥāfāt (المقدمة الخامسة): two single ones in the same tafʿīla.
+# Two single ziḥāfāt that do not form one of these never meet in a tafʿīla.
+COMPOUND = {
+    ("ḫabn", "ṭayy"): ("الخبل", "مركب من الخبن والطي"),
+    ("iḍmār", "ṭayy"): ("الخزل", "مركب من الإضمار والطي"),
+    ("ḫabn", "kaff"): ("الشكل", "مركب من الخبن والكف"),
+    ("ʿaṣb", "kaff"): ("النقص", "مركب من العصب والكف"),
+}
+
+
+def _ends(x, tail, f):
+    return f(x) if x is not None and x.endswith(tail) else None
+
+
+def _quiet(x, n):
+    return x[:n - 1] + SAKIN + x[n:] if x is not None and len(x) >= n and x[n - 1] == MUTAHARRIK else None
+
+
+# The ʿilal (المقدمة السادسة والسابعة): name -> (Arabic name, definition, operation).
+# They act on the end of the tafʿīla, once its ziḥāfāt are applied.
+ILAL = {
+    # deletion
+    "ḥaḏf": ("الحذف", "إسقاط السبب الخفيف من آخر التفعيلة",
+             lambda x: _ends(x, "10", lambda y: y[:-2])),
+    "qaṣr": ("القصر", "حذف ساكن السبب الخفيف وإسكان متحركه",
+             lambda x: _ends(x, "10", lambda y: y[:-2] + SAKIN)),
+    "qaṭʿ": ("القطع", "حذف ساكن الوتد المجموع وإسكان ما قبله",
+             lambda x: _ends(x, "110", lambda y: y[:-2] + SAKIN)),
+    "ḥaḏaḏ": ("الحذذ", "حذف الوتد المجموع من آخر التفعيلة",
+              lambda x: _ends(x, "110", lambda y: y[:-3])),
+    "qaṭf": ("القطف", "إسقاط السبب الخفيف من آخر التفعيلة مع إسكان ما قبله (حذف مع عصب)",
+             lambda x: ILAL["ḥaḏf"][2](_quiet(x, 5))),
+    "batr": ("البتر", "حذف وقطع معا",
+             lambda x: ILAL["qaṭʿ"][2](ILAL["ḥaḏf"][2](x))),
+    "kasf": ("الكسف", "حذف آخر الوتد المفروق",
+             lambda x: _ends(x, "101", lambda y: y[:-1])),
+    "waqf": ("الوقف", "إسكان آخر الوتد المفروق",
+             lambda x: _ends(x, "101", lambda y: y[:-1] + SAKIN)),
+    "ṣalm": ("الصلم", "حذف الوتد المفروق",
+             lambda x: _ends(x, "101", lambda y: y[:-3])),
+    "tašʿīth": ("التشعيث", "حذف أول الوتد المجموع أو ثانيه (فاعلاتن -> فالاتن = مفعولن)",
+                lambda x: x[:2] + x[3:] if x is not None and x.startswith("1011") else None),
+    # addition
+    "tarfīl": ("الترفيل", "زيادة سبب خفيف على ما آخره وتد مجموع",
+               lambda x: _ends(x, "110", lambda y: y + "10")),
+    "taḏyīl": ("التذييل", "زيادة حرف ساكن على ما آخره وتد مجموع",
+               lambda x: _ends(x, "110", lambda y: y + SAKIN)),
+    "tasbīgh": ("التسبيغ", "زيادة حرف ساكن على ما آخره سبب خفيف",
+                lambda x: _ends(x, "10", lambda y: y + SAKIN)),
+}
+
 ILAL_NAMES = set(ILAL)
 
 
