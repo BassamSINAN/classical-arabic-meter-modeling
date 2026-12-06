@@ -1,7 +1,7 @@
 # Prototype of f (exploration)
 
-First prototype of the scansion function `f`, following the chain of the
-thesis (chapter 2): kitāba ʿarūḍiyya → maqāṭiʿ → tafāʿīl → baḥr.
+First prototype of the scansion function `f`, following the chain of classical
+ʿarūḍ: kitāba ʿarūḍiyya → maqāṭiʿ → tafāʿīl → baḥr.
 
 - `kitaba.py`: prosodic spelling, as an ordered list of independent rules (hidden alif,
   article, šadda, tanwīn, hamzat al-waṣl, ṣila, išbāʿ, ...). Each rule has examples that
