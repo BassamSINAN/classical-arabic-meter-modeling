@@ -1,13 +1,12 @@
 # Algorithmic Modeling of Classical Arabic Meter
 
-Code accompanying a master's thesis in Arabic Studies: automatic recognition of the *buḥūr*
-(meters) of classical Arabic poetry. The thesis itself is written in French.
+Automatic recognition of the *buḥūr* (meters) of classical Arabic poetry.
 
 ## Goal
 
 Given a *bayt* (verse), determine whether it follows one of the *buḥūr* of
 the *ʿarūḍ* tradition, and if so, which one. The approach follows the
-processing chain formalised in Chapter 2 of the thesis:
+processing chain of classical *ʿarūḍ*:
 
 1. *kitāba ʿarūḍiyya*: prosodic transcription of the verse;
 2. *taqṭīʿ*: segmentation into *maqāṭiʿ* (short and long segments);
@@ -47,11 +46,10 @@ classical-arabic-meter-modeling/
 ├── model/          stage 3: learning
 ├── web/            stage 4: interface
 ├── tests/          automated code checks
-└── reports/        statistics and figures for the thesis
+└── reports/        statistics and figures
 ```
 
-The modules in `arud/` mirror the sections of Chapter 2 of the thesis, so that
-each file corresponds to a concept already defined there.
+The modules in `arud/` follow the steps of this chain, one file per concept.
 
 ## Candidate corpora
 
@@ -63,7 +61,7 @@ each file corresponds to a concept already defined there.
 
 ## Notation
 
-As in the thesis: `ن` for a *maqṭaʿ qaṣīr* (short segment) and `-` for a
+Notation: `ن` for a *maqṭaʿ qaṣīr* (short segment) and `-` for a
 *maqṭaʿ ṭawīl* (long segment), read right to left.
 
 ## License

@@ -12,7 +12,7 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 
-# Kept private until the thesis is defended
+# Kept private for now
 data/4_hand_annotated_verses/*
 !data/4_hand_annotated_verses/README.md
 reports/*
