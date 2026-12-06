@@ -138,8 +138,9 @@ def split_prefix(word):
 
 @rule("alif marks",
       "Marks typed on an alif belong to the letter before it (a frequent typing habit "
-      "in the corpus): لاَ is لَا, إلاَّ is إلَّا, لآِمِرِ is لِآمِرِ.",
-      [("ولاَ", "ولَا"), ("إلاَّ", "إلَّا"), ("لآِمِرِ", "لِآمِرِ")])
+      "in the corpus): لاَ is لَا, إلاَّ is إلَّا, لآِمِرِ is لِآمِرِ. Not the kasra or ḍamma of a "
+      "hamzat al-waṣl right after a one-letter prefix (وَاِبيَضَّ), which is its own vowel.",
+      [("ولاَ", "ولَا"), ("إلاَّ", "إلَّا"), ("لآِمِرِ", "لِآمِرِ"), ("وَاِبيَضَّ", "وَاِبيَضَّ")])
 def alif_marks(words):
     out = []
     for w in words:
@@ -147,6 +148,10 @@ def alif_marks(words):
         for k in range(1, len(items)):
             ch, marks = items[k]
             if ch in "اىآ" and marks and not any(t in marks for t in TANWIN):
+                wasl_after_prefix = (k == 1 and ch == "ا" and items[0][0] in PREFIXES
+                                     and len(items) > 2 and marks in (KASRA, DAMMA))
+                if wasl_after_prefix:
+                    continue                                # وَاِبيَضَّ: the kasra of the hamzat al-waṣl
                 if not short_vowel_of(items[k - 1][1]):
                     items[k - 1][1] += marks
                 items[k][1] = ""
@@ -159,11 +164,11 @@ def alif_marks(words):
       "Also after a one-letter prefix (وَهَذا، وَاللَّهِ), and for لكن / ذلك before a pronoun (لَكِنَّها).",
       [("هذا الأَمْرُ", "هاذا الأَمْرُ"), ("هَذا", "هَاذا"), ("لَكِنْ", "لَاكِنْ"),
        ("الرَّحْمَنِ", "الرَّحْمَانِ"), ("شَهِدَ اللَهُ", "شَهِدَ اللَاهُ"), ("لِلَّهِ", "لِلَّاهِ"),
-       ("وَهَذا", "وَهَاذا"), ("وَاللَّهِ", "وَاللَّاهِ"), ("وَلَدٌ", "وَلَدٌ"),
+       ("وَهَذا", "وَهَاذا"), ("وَهَذِي", "وَهَاذِي"), ("وَاللَّهِ", "وَاللَّاهِ"), ("وَلَدٌ", "وَلَدٌ"),
        ("لَكِنَّها", "لَاكِنَّها"), ("وَلَكِنَّهُ", "وَلَاكِنَّهُ"), ("ذَلِكُمْ", "ذَالِكُمْ")])
 def hidden_alif(words):
     # Bare word -> the same word with its hidden alif written.
-    with_alif = {"هذا": "هاذا", "هذه": "هاذه", "ذلك": "ذالك", "لكن": "لاكن",
+    with_alif = {"هذا": "هاذا", "هذه": "هاذه", "هذي": "هاذي", "ذلك": "ذالك", "لكن": "لاكن",
                  "الرحمن": "الرحمان", "الله": "اللاه", "لله": "للاه", "اللهم": "اللاهم"}
 
     # Words that keep their hidden alif before a pronoun suffix: لكنها، لكنه، ذلكم.
@@ -356,7 +361,8 @@ def wasl_prefix(words):
 @rule("hamzat al-waṣl",
       "A word-initial alif without hamza is not pronounced after another word; "
       "a long vowel just before it is shortened, and both words are read together.",
-      [("ما اخْتَرْتُ", "مَخْتَرْتُ"), ("فِي الهَوَى", "فِلهَوَى"), ("عَلَى الْأَرْضِ", "عَلَلْأَرْضِ")])
+      [("ما اخْتَرْتُ", "مَخْتَرْتُ"), ("فِي الهَوَى", "فِلهَوَى"), ("عَلَى الْأَرْضِ", "عَلَلْأَرْضِ"),
+       ("الأَسيرُ اِبنَ", "الأَسيرُبنَ")])
 def hamzat_al_wasl(words):
     out = []
     for w in words:
@@ -367,7 +373,8 @@ def hamzat_al_wasl(words):
                 prev = prev[:-1]
                 if not short_vowel_of(prev[-1][1]):
                     prev[-1][1] += vowel
-            out[-1] = join_letters_into_word(prev) + w[1:]
+            rest = cut_word_into_letters(w)[1:]               # the alif goes with its own marks
+            out[-1] = join_letters_into_word(prev) + join_letters_into_word(rest)
         else:
             out.append(w)
     return out
