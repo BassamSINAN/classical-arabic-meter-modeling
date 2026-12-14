@@ -7,7 +7,8 @@ import pathlib
 import pprint
 
 from buhur import BUHUR
-from zihafat import COMPOUND, SABAB_SECOND, TAFAIL, ZIHAFAT, apply
+from ilal import apply
+from zihafat import COMPOUND, SABAB_SECOND, TAFAIL, ZIHAFAT
 
 HERE = pathlib.Path(__file__).resolve().parent
 

@@ -1,9 +1,9 @@
-"""One test per ziḥāf and ʿilla, with the example of the Mīzān al-ḏahab when it gives one."""
+"""One test per ziḥāf, simple or compound, with the example of the Mīzān al-ḏahab."""
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-from zihafat import TAFAIL, apply  # noqa: E402
+from zihafat import TAFAIL, apply_zihafat as apply  # noqa: E402
 
 
 def test_notation_of_the_tafail():
@@ -45,8 +45,20 @@ def test_kaff():    # حذف السابع الساكن: مفاعيلن -> مفا
     assert apply(("kaff",), TAFAIL["مفاعيلن"]) == "110101"
 
 
-def test_hadhf():   # إسقاط سبب خفيف من آخر التفعيلة: مفاعيلن -> مفاعي (= فعولن)
-    assert apply(("ḥaḏf",), TAFAIL["مفاعيلن"]) == TAFAIL["فعولن"]
+def test_khabl():   # خبن + طي: مستفعلن -> متعلن (= فعِلتن)
+    assert apply(("ḫabn", "ṭayy"), TAFAIL["مستفعلن"]) == "11110"
+
+
+def test_khazl():   # إضمار + طي: متفاعلن -> متْفعلن (= مفتعلن)
+    assert apply(("iḍmār", "ṭayy"), TAFAIL["متفاعلن"]) == "101110"
+
+
+def test_shakl():   # خبن + كف: فاعلاتن -> فعلاتُ
+    assert apply(("ḫabn", "kaff"), TAFAIL["فاعلاتن"]) == "11101"
+
+
+def test_naqs():    # عصب + كف: مفاعلتن -> مفاعلْتُ (= مفاعيلُ)
+    assert apply(("ʿaṣb", "kaff"), TAFAIL["مفاعلتن"]) == "110101"
 
 
 def test_a_change_that_does_not_apply_gives_none():

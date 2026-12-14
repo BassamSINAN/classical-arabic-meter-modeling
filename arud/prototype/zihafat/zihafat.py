@@ -1,10 +1,10 @@
-"""Ziḥāfāt and ʿilal: changes of a tafʿīla, as operations on its Khalilian notation.
+"""Ziḥāfāt: changes of the asbāb of a tafʿīla, as operations on its Khalilian notation.
 
 A tafʿīla is written letter by letter, "1" for a mutaḥarrik letter and "0" for a
 sākin one: فَعُولُن = ف ع و ل ن = 11010. Every single ziḥāf of al-Hāšimī's
 *Mīzān al-ḏahab* (المقدمة الرابعة) acts on one letter, counted from the start of
-the tafʿīla: it deletes the letter, or makes it sākin. The ʿilal act on the end
-of the tafʿīla, in the ʿarūḍ or the ḍarb (المقدمة السادسة والسابعة).
+the tafʿīla: it deletes the letter, or makes it sākin. The ʿilal, which act on the
+end of the last foot, are in ilal.py.
 
 Each operation returns the new notation, or None when it does not apply (the
 letter is not what the definition requires).
@@ -69,68 +69,23 @@ COMPOUND = {
 }
 
 
-def _ends(x, tail, f):
-    return f(x) if x is not None and x.endswith(tail) else None
+def quiet(notation, n):
+    """Make the n-th letter sākin; None if it is not mutaḥarrik."""
+    if notation is None or len(notation) < n or notation[n - 1] != MUTAHARRIK:
+        return None
+    return notation[:n - 1] + SAKIN + notation[n:]
 
 
-def _quiet(x, n):
-    return x[:n - 1] + SAKIN + x[n:] if x is not None and len(x) >= n and x[n - 1] == MUTAHARRIK else None
+def apply_zihafat(names, notation):
+    """Apply ziḥāfāt (names of ZIHAFAT) to a sound tafʿīla; None if one does not apply.
 
-
-# The ʿilal (المقدمة السادسة والسابعة): name -> (Arabic name, definition, operation).
-# They act on the end of the tafʿīla, once its ziḥāfāt are applied.
-ILAL = {
-    # deletion
-    "ḥaḏf": ("الحذف", "إسقاط السبب الخفيف من آخر التفعيلة",
-             lambda x: _ends(x, "10", lambda y: y[:-2])),
-    "qaṣr": ("القصر", "حذف ساكن السبب الخفيف وإسكان متحركه",
-             lambda x: _ends(x, "10", lambda y: y[:-2] + SAKIN)),
-    "qaṭʿ": ("القطع", "حذف ساكن الوتد المجموع وإسكان ما قبله",
-             lambda x: _ends(x, "110", lambda y: y[:-2] + SAKIN)),
-    "ḥaḏaḏ": ("الحذذ", "حذف الوتد المجموع من آخر التفعيلة",
-              lambda x: _ends(x, "110", lambda y: y[:-3])),
-    "qaṭf": ("القطف", "إسقاط السبب الخفيف من آخر التفعيلة مع إسكان ما قبله (حذف مع عصب)",
-             lambda x: ILAL["ḥaḏf"][2](_quiet(x, 5))),
-    "batr": ("البتر", "حذف وقطع معا",
-             lambda x: ILAL["qaṭʿ"][2](ILAL["ḥaḏf"][2](x))),
-    "kasf": ("الكسف", "حذف آخر الوتد المفروق",
-             lambda x: _ends(x, "101", lambda y: y[:-1])),
-    "waqf": ("الوقف", "إسكان آخر الوتد المفروق",
-             lambda x: _ends(x, "101", lambda y: y[:-1] + SAKIN)),
-    "ṣalm": ("الصلم", "حذف الوتد المفروق",
-             lambda x: _ends(x, "101", lambda y: y[:-3])),
-    "tašʿīth": ("التشعيث", "حذف أول الوتد المجموع أو ثانيه (فاعلاتن -> فالاتن = مفعولن)",
-                lambda x: x[:2] + x[3:] if x is not None and x.startswith("1011") else None),
-    # addition
-    "tarfīl": ("الترفيل", "زيادة سبب خفيف على ما آخره وتد مجموع",
-               lambda x: _ends(x, "110", lambda y: y + "10")),
-    "taḏyīl": ("التذييل", "زيادة حرف ساكن على ما آخره وتد مجموع",
-               lambda x: _ends(x, "110", lambda y: y + SAKIN)),
-    "tasbīgh": ("التسبيغ", "زيادة حرف ساكن على ما آخره سبب خفيف",
-                lambda x: _ends(x, "10", lambda y: y + SAKIN)),
-}
-
-ILAL_NAMES = set(ILAL)
-
-
-def apply(changes, notation):
-    """Apply changes (names) to a sound tafʿīla; None if one of them does not apply.
-
-    The ziḥāfāt are applied first, each on its letter of the sound tafʿīla, then
-    the ʿilal, on the end of the result.
+    Each ziḥāf acts on its letter of the sound tafʿīla, so the order of the names
+    does not matter (the kaff of مفاعيلن is on its 7th letter, also after a qabḍ).
     """
     letters = list(notation)
-    for name in changes:
-        if name in ILAL_NAMES:
-            continue
+    for name in names:
         action, n, state = ZIHAFAT[name][2]
         if len(letters) < n or letters[n - 1] != state:
             return None
         letters[n - 1] = "" if action == "delete" else SAKIN
-    result = "".join(letters)
-    for name in changes:
-        if name in ILAL_NAMES:
-            result = ILAL[name][2](result)
-            if result is None:
-                return None
-    return result
+    return "".join(letters)
